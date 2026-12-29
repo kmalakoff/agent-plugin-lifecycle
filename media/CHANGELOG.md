@@ -2,6 +2,12 @@
 
 All notable changes to agent-plugin-lifecycle are documented here.
 
+## [0.3.4] - 2026-12-29
+
+### Fixed
+
+- Importing the ES module build from node -e, node -p or a script piped to Node no longer resolves files and dependencies from the current directory (or crashes); it now behaves as it does from a script file.
+
 ## [0.3.1] - 2026-11-27
 
 ### Fixed
