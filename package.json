@@ -1,6 +1,6 @@
 {
   "name": "agent-plugin-lifecycle",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Run the install scripts that agent plugins and skills ship in apl.json, after you approve them: for Agent Package Manager (APM), npx skills and any other installer",
   "keywords": [
     "apm",
