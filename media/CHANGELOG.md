@@ -2,6 +2,13 @@
 
 All notable changes to agent-plugin-lifecycle are documented here.
 
+## [0.3.5] - 2026-12-29
+
+### Fixed
+
+- A copy in APM's cache, or behind a link into it or outside the project, whose `apl.json` cannot be resolved (for example a permission error) now stops `apl` with that error; it used to be left out of the results silently.
+- A run record is no longer dropped when its folder cannot be checked (for example a permission error), so its script is not run again because of it.
+
 ## [0.3.4] - 2026-12-29
 
 ### Fixed
