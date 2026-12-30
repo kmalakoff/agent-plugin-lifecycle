@@ -4,6 +4,7 @@
   ".agents/plugins/lifecycle-demo-dep/.claude-plugin/plugin.json",
   ".agents/plugins/lifecycle-demo-dep/skills/shout/SKILL.md",
   ".agents/plugins/lifecycle-demo-dep/skills/shout/apl.json",
+  ".agents/plugins/lifecycle-demo-dep/skills/shout/setup.done",
   ".agents/plugins/lifecycle-demo/apl.json",
   ".agents/plugins/lifecycle-demo/installed.marker",
   ".agents/plugins/lifecycle-demo/plugin.json",

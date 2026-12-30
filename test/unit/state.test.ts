@@ -1,4 +1,4 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'assert';
 import { safeRmSync } from 'fs-remove-compat';
@@ -45,6 +45,16 @@ describe('run records', () => {
     });
     assert.deepStrictEqual(Object.keys((await readState(home)).runs), [kept]);
     assert.strictEqual(JSON.parse(await readFile(join(home, '.apl', 'state.json'), 'utf8')).version, 1);
+  });
+
+  it('a record is kept when its folder cannot be statted for a reason other than not existing', async () => {
+    // a link to itself: stat fails with ELOOP on every platform
+    const looped = join(home, 'looped');
+    await symlink(looped, looped, 'junction');
+    await updateState(home, (state) => {
+      state.runs[looped] = { id: 'c', install: 'z', stamp: 'sha256:333' };
+    });
+    assert.ok((await readState(home)).runs[looped]);
   });
 
   it('rejects a record without id and install strings', () => {

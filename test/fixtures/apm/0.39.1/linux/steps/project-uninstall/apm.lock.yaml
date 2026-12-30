@@ -1,6 +1,7 @@
 lockfile_version: "4"
 apm_version: 0.39.1
-manifest_targets: []
+manifest_targets:
+  - copilot
 dependencies:
   - repo_url: _local/lifecycle-demo-dep
     name: lifecycle-demo-dep

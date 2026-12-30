@@ -1,0 +1,14 @@
+[
+  ".agents/skills/find-skills/apl.json",
+  ".agents/skills/find-skills/apl.marker",
+  ".agents/skills/find-skills/node_modules/ok",
+  ".apm-local/.apm-lifecycle.lock",
+  ".apm-local/.gitignore",
+  ".apm-local/installation",
+  ".apm/.apm-lifecycle.lock",
+  ".apm/apm.lock.yaml",
+  ".apm/apm.yml",
+  ".apm/deployment-receipts/e32f32e5a8856c0df0c2c43c6038af84fd4b2e38c809055aa78341461396da4e.json",
+  ".apm/previous/apm.lock.yaml",
+  ".apm/previous/apm.yml"
+]

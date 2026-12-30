@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { APL_DIR, STATE_FILE } from './constants.ts';
+import { missing } from './lib/errors.ts';
 import { isRecord } from './lib/object.ts';
 import { readStore, updateStore } from './lib/store.ts';
 
@@ -50,10 +51,20 @@ export function readState(home: string): Promise<State> {
   return readStore(join(home, APL_DIR, STATE_FILE), parseState, empty);
 }
 
+/** `folder` does not exist; any other `stat` failure says nothing about that, so its record is kept. */
+function gone(folder: string): boolean {
+  try {
+    statSync(folder);
+    return false;
+  } catch (error) {
+    return missing(error);
+  }
+}
+
 /** Changes the run records; records whose folder no longer exists are dropped in the same write. */
 export function updateState(home: string, change: (state: State) => void): Promise<State> {
   return updateStore(join(home, APL_DIR), STATE_FILE, parseState, empty, (state) => {
     change(state);
-    for (const folder of Object.keys(state.runs)) if (!existsSync(folder)) delete state.runs[folder];
+    for (const folder of Object.keys(state.runs)) if (gone(folder)) delete state.runs[folder];
   });
 }

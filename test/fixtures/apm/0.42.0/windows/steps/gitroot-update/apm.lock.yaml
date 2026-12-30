@@ -1,0 +1,115 @@
+lockfile_version: "4"
+apm_version: 0.42.0
+manifest_targets: []
+dependencies:
+  - repo_url: obra/superpowers
+    name: superpowers
+    host: github.com
+    resolved_commit: 522986dabe61efd8bee711a6ffe30df679cf6195
+    resolved_ref: 522986dabe61efd8bee711a6ffe30df679cf6195
+    version: 7.1.0
+    package_type: marketplace_plugin
+    content_hash: sha256:9c8d88c0d1b79d42598f0870d3560c7f9918ed126da69074486390b58bacaa31
+    resolved_tag: v7.1.0
+    declared_license: MIT
+    carried_licenses:
+      - path: .apm/skills/brainstorming/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/diagnosing-superpowers/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/dispatching-parallel-agents/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/executing-plans/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/finishing-a-development-branch/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/receiving-code-review/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/requesting-code-review/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/subagent-driven-development/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/systematic-debugging/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/test-driven-development/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/using-git-worktrees/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/using-superpowers/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/verification-before-completion/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/writing-plans/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: .apm/skills/writing-skills/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/brainstorming/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/diagnosing-superpowers/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/dispatching-parallel-agents/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/executing-plans/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/finishing-a-development-branch/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/receiving-code-review/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/requesting-code-review/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/subagent-driven-development/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/systematic-debugging/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/test-driven-development/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/using-git-worktrees/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/using-superpowers/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/verification-before-completion/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/writing-plans/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+      - path: skills/writing-skills/LICENSE
+        source: LICENSE
+        hash: sha256:a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
+    native_plugin:
+      name: superpowers
+      root: .agents/plugins/superpowers
+      fingerprint: sha256:fae70d33102f4d4143825067ca1a269f865f7f3f4e7e724f30e0d1bf9612e9e2
+      marketplace:
+        name: apm-u-fcdec1de
+        path: <HOME>/.agents/plugins
+    native_declared:
+      - claude
+deployments: []

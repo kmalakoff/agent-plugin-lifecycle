@@ -132,6 +132,8 @@ export function isolatedEnvironment(home: string, extra: NodeJS.ProcessEnv = {})
     TMPDIR: temp,
     TMP: temp,
     TEMP: temp,
+    // the disposable home is inside this checkout: keep git, and APM's org policy lookup, off the checkout's remote
+    GIT_CEILING_DIRECTORIES: dirname(home),
     GIT_CONFIG_GLOBAL: join(home, '.gitconfig'),
     GIT_CONFIG_NOSYSTEM: '1',
     SHELL: '/bin/sh',

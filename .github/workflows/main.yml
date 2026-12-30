@@ -18,6 +18,23 @@ jobs:
           node-version: 26
       - run: git config --global user.name "Github Actions"
       - run: git config --global user.email "actions@users.noreply.github.com"
+      - name: Install APM (Linux and macOS)
+        if: runner.os != 'Windows'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL https://aka.ms/apm-unix | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install APM (Windows)
+        if: runner.os == 'Windows'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # APM 1.0.x fails its Windows plugin deploy fingerprint check before our code runs; unpin when APM fixes it.
+          VERSION: v0.42.0
+        run: |
+          irm https://aka.ms/apm-windows | iex
+          Add-Content -Path $env:GITHUB_PATH -Value "$env:LOCALAPPDATA\Programs\apm\current"
+      - run: apm --version
       - run: npm ci
       - run: npm run prepublishOnly
       - run: npm run test

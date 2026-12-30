@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { realpath } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import isPathInside from 'is-path-inside';
@@ -74,9 +73,9 @@ const under = (path: string, parent: string | undefined) => parent !== undefined
 async function inspect(id: string, folder: string, bound: string | undefined, cache: string | undefined, place: string): Promise<Copy | undefined> {
   const real = await realOrMissing(folder);
   if (real === undefined) return undefined;
-  if (under(real, cache)) return existsSync(join(real, MANIFEST)) ? { id, folder, place, skipped: CACHE_ONLY } : undefined;
+  if (under(real, cache)) return (await realOrMissing(join(real, MANIFEST))) === undefined ? undefined : { id, folder, place, skipped: CACHE_ONLY };
   const left = await outside(bound, real);
-  if (left !== undefined) return existsSync(join(real, MANIFEST)) ? { id, folder, place, error: `resolves to ${real}, outside ${left}` } : undefined;
+  if (left !== undefined) return (await realOrMissing(join(real, MANIFEST))) === undefined ? undefined : { id, folder, place, error: `resolves to ${real}, outside ${left}` };
   const file = await realOrMissing(join(folder, MANIFEST));
   if (file === undefined) return undefined;
   if (under(file, cache)) return { id, folder, place, skipped: CACHE_ONLY };
@@ -159,7 +158,7 @@ export async function findCopies(options: FindOptions): Promise<Found> {
       if (named.has(folder)) continue;
       named.add(folder);
       // never read or run; reported, so an apl.json that reaches only APM's cache is not silently skipped
-      if (existsSync(join(folder, MANIFEST))) copies.push({ id: copyId(base, within), folder, place, skipped: CACHE_ONLY, revision: item.revision, lock: scope.lock });
+      if ((await realOrMissing(join(folder, MANIFEST))) !== undefined) copies.push({ id: copyId(base, within), folder, place, skipped: CACHE_ONLY, revision: item.revision, lock: scope.lock });
     }
   }
   return { copies: disagreeing(copies), scope, named };

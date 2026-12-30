@@ -1,0 +1,21 @@
+{
+  "install": ["post-install"],
+  "update": [],
+  "reinstall": ["post-install"],
+  "uninstall": ["post-uninstall"],
+  "project-install": ["post-install"],
+  "project-update": [],
+  "project-reinstall": ["post-install"],
+  "project-uninstall": ["post-uninstall"],
+  "git-install": ["post-install"],
+  "git-update": ["post-install"],
+  "git-uninstall": ["post-uninstall"],
+  "gitroot-install": ["post-install"],
+  "gitroot-update": ["post-install", "post-update"],
+  "gitroot-uninstall": ["post-uninstall"],
+  "gitskills-install": ["post-install"],
+  "gitskills-update": ["post-install", "post-update"],
+  "gitskills-uninstall": ["post-uninstall"],
+  "claudedir-outside-install": ["post-install"],
+  "claudedir-home-install": ["post-install"]
+}

@@ -247,6 +247,36 @@ describe("findCopies never runs in APM's cache", () => {
     }
   });
 
+  it('an apl.json that cannot be resolved is an error, not an absent one: in the cache, behind a link into it, or behind a link outside', async () => {
+    // a link to itself: resolving it fails with ELOOP on every platform
+    const loop = async (folder: string) => {
+      const manifest = join(folder, 'apl.json');
+      removeAccount(manifest);
+      await symlink(manifest, manifest, 'file');
+    };
+    const only = await cacheOnlyProject('copies-loop-cache');
+    try {
+      await loop(only.cache);
+      await assert.rejects(() => findCopies(only.options), { code: 'ELOOP' });
+    } finally {
+      removeAccount(only.account.root);
+    }
+    for (const target of ['cache', 'outside']) {
+      const { account, project, options } = await recordedProject(`copies-loop-${target}`);
+      try {
+        const native = join(project, '.agents', 'plugins', 'lifecycle-demo');
+        const linked = target === 'cache' ? join(project, 'apm_modules', '_local', 'lifecycle-demo') : join(account.root, 'outside');
+        await mkdir(linked, { recursive: true });
+        removeAccount(native);
+        await symlink(linked, native, 'junction');
+        await loop(linked);
+        await assert.rejects(() => findCopies(options), { code: 'ELOOP' }, target);
+      } finally {
+        removeAccount(account.root);
+      }
+    }
+  });
+
   it('native plugins carry their cache root and skills: the recorded project reports nothing from the cache', async () => {
     const { account, project, options } = await recordedProject('copies-native-carries');
     try {

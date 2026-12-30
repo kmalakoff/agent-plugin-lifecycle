@@ -1,3 +1,5 @@
-# Recorded APM fixtures and the test plugins are compared byte for byte (hashes, lock files): keep LF on every OS.
-test/fixtures/apm/** text eol=lf
-test/fixtures/plugins/** text eol=lf
+# Check out every text file with LF on every OS; git detects binaries and leaves them alone.
+* text=auto eol=lf
+# Fixtures are byte-exact pins; git must never convert their line endings at checkout.
+test/fixtures/** -text
+test/data/** -text

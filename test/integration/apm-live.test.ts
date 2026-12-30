@@ -1,8 +1,7 @@
-// Live APM suite: runs the real `apm` binary and the built `apl` CLI; needs APM on PATH. The local scenarios need no network; the
+// Live APM suite: runs the real `apm` binary and the built `apl` CLI; needs APM on PATH (a missing `apm` fails the suite). The local scenarios need no network; the
 // Git scenarios install three public GitHub repositories at pinned commits (GIT_SOURCE, GIT_ROOT_SOURCE and GIT_SKILLS_SOURCE in
 // test/lib/apm-live.ts) and need the network. Everything APM and apl write stays inside a disposable home under .tmp/.
 //
-//   TEST_APM_STRICT=true   a missing `apm` fails the suite instead of skipping it (the APM workflow sets this)
 //   TEST_APM_VERSION=x.y.z the installed `apm` must report exactly this version
 //   TEST_APM_RECORD=true   also write test/fixtures/apm/<version>/<os>/ from this run (see test/README.md)
 
@@ -56,7 +55,7 @@ import {
 import { type Line, parseLines } from '../lib/output.ts';
 import { type Result, runCommand as run } from '../lib/spawn.ts';
 
-const strict = process.env.TEST_APM_STRICT === 'true';
+const APM_INSTALL_URL = 'https://microsoft.github.io/apm/getting-started/installation/';
 const record = process.env.TEST_APM_RECORD === 'true';
 const wantedVersion = process.env.TEST_APM_VERSION;
 const cli = join(packageRoot, 'bin', 'cli.js');
@@ -169,14 +168,13 @@ async function openSession(prefix: string, environment: (account: { home: string
       return recorded[step];
     },
     writeUserManifest: (dependencies) => writeFile(join(home, '.apm', 'apm.yml'), `name: apm-live-user\nversion: 0.0.0\n${lifecycle}dependencies:\n${dependencies ? `  apm:\n${dependencies}` : '  apm: []\n'}`),
-    writeProjectManifest: (dependencies) => writeFile(join(project, 'apm.yml'), `name: apm-live-project\nversion: 0.0.0\ndependencies:\n  apm:\n${dependencies}`),
+    writeProjectManifest: (dependencies) => writeFile(join(project, 'apm.yml'), `name: apm-live-project\nversion: 0.0.0\ntargets:\n  - copilot\ndependencies:\n  apm:\n${dependencies}`),
   };
 }
 const folders = (lines: Line[]) => lines.map((line) => line.folder).sort();
-function skipWithoutApm(context: Mocha.Context): void {
-  if (apm) return;
-  if (strict) throw new Error(`apm is not usable but TEST_APM_STRICT=true (${apmProblem}). Install APM (https://microsoft.github.io/apm/getting-started/installation/) or unset TEST_APM_STRICT.`);
-  context.skip();
+function requireApm(): NonNullable<typeof apm> {
+  if (!apm) throw new Error(`apm is not usable (${apmProblem}). Install APM: ${APM_INSTALL_URL}`);
+  return apm;
 }
 
 /** The two test plugins from local paths at one scope: APM deploys their `apl.json`, its lifecycle entries run `apl install`. */
@@ -193,8 +191,8 @@ function describeLocalScenario(scope: 'user' | 'project'): void {
     const apl = (args: string[]) => session.apl([...args.slice(0, 1), ...g, ...args.slice(1)], user ? session.root : session.project);
     const ofPlugin = (id: string | undefined) => !!id && (id === join(session.plugins, PLUGIN) || id.startsWith(`${join(session.plugins, PLUGIN)}:`));
 
-    before(async function () {
-      skipWithoutApm(this);
+    before(async () => {
+      requireApm();
       if (wantedVersion) assert.strictEqual(apm?.version, wantedVersion, `TEST_APM_VERSION=${wantedVersion} but apm reports ${apm?.version}`);
       session = await openSession(`apm-live-${scope}`);
       root = user ? session.home : session.project;
@@ -231,12 +229,13 @@ function describeLocalScenario(scope: 'user' | 'project'): void {
     });
 
     it('update: `apm update` changes nothing, so the entry finds every copy current', async () => {
-      session.apm(['update', ...g, '--yes', '--target', 'copilot'], root);
-      await session.snapshot(updateStep, root, lock);
+      const lockBefore = await readFile(lock, 'utf8');
+      const update = session.apm(['update', ...g, '--yes', '--target', 'copilot'], root);
+      const { lock: lockAfter } = await session.snapshot(updateStep, root, lock);
       const hook = parseLines(await session.hookOutput());
       assert.ok(
         hook.every((line) => line.status === 'current'),
-        `a quiet update ran something:\n${hook.map((line) => line.text).join('\n')}`
+        `a quiet update ran something:\n${hook.map((line) => line.text).join('\n')}\n--- apm update:\n${update.stdout}${update.stderr}\n--- lock before:\n${lockBefore}\n--- lock after:\n${lockAfter}`
       );
       const status = apl(['status']);
       assert.strictEqual(status.status, 0, `${status.stdout}${status.stderr}`);
@@ -345,14 +344,10 @@ function describeGitScenario(title: string, source: GitSource, steps: { install:
     };
     const target = ['--target', source.target];
 
-    before(async function () {
-      skipWithoutApm(this);
+    before(async () => {
+      requireApm();
       const problem = unreachablePins(source);
-      if (problem) {
-        if (strict) throw new Error(`${problem} (TEST_APM_STRICT=true)`);
-        console.log(`      skipping this Git scenario: ${problem}`);
-        this.skip();
-      }
+      if (problem) throw new Error(problem);
       session = await openSession(prefix);
       await session.writeUserManifest(dependency(first));
     });
@@ -486,14 +481,10 @@ function describeClaudeDirScenario(where: 'outside' | 'home'): void {
   describe(`live APM, CLAUDE_CONFIG_DIR ${where === 'outside' ? 'outside the home folder' : 'inside the home folder, not ~/.claude'} (${source.repo}, --target claude)`, () => {
     let session: Session;
     let claudeDir = '';
-    before(async function () {
-      skipWithoutApm(this);
+    before(async () => {
+      requireApm();
       const problem = unreachablePins(source);
-      if (problem) {
-        if (strict) throw new Error(`${problem} (TEST_APM_STRICT=true)`);
-        console.log(`      skipping this scenario: ${problem}`);
-        this.skip();
-      }
+      if (problem) throw new Error(problem);
       session = await openSession(`apm-live-${step}`, ({ home, outside }) => {
         claudeDir = where === 'outside' ? join(outside, 'claude') : join(home, 'config', 'claude');
         return { CLAUDE_CONFIG_DIR: claudeDir };
@@ -535,14 +526,10 @@ describeClaudeDirScenario('home');
 describe(`live APM, two targets (--target claude,codex) and copy recreation (${GIT_SKILLS_SOURCE.repo})`, () => {
   const source = GIT_SKILLS_SOURCE;
   let session: Session;
-  before(async function () {
-    skipWithoutApm(this);
+  before(async () => {
+    requireApm();
     const problem = unreachablePins(source);
-    if (problem) {
-      if (strict) throw new Error(`${problem} (TEST_APM_STRICT=true)`);
-      console.log(`      skipping this scenario: ${problem}`);
-      this.skip();
-    }
+    if (problem) throw new Error(problem);
     session = await openSession('apm-live-two-targets');
     await session.writeUserManifest(`    - git: ${source.url}.git\n      ref: ${source.pins.first}\n      skills:\n${(source.select ?? []).map((name) => `        - ${name}\n`).join('')}`);
   });
@@ -599,57 +586,63 @@ describe(`live APM, two targets (--target claude,codex) and copy recreation (${G
 const provenanceOf = (source: GitSource) => ({ url: source.url, path: source.path, skill: source.skill, select: source.select, update: source.update, target: source.target, first: source.pins.first, second: source.pins.second });
 
 describe('live APM recordings', () => {
-  it('the lock shapes (field names and types) and the events of each step match the recorded fixtures', async function () {
-    if (record || !apm || !recorded.install) return this.skip();
-    const dir = await pickRecording(apm.version, osLabel());
-    assert.ok(dir, `no recording under ${recordingsRoot}; record one with TEST_APM_RECORD=true (test/README.md)`);
-    const fixture = await loadRecording(dir);
-    for (const step of ALL_STEPS) {
-      const expected = fixture.steps[step];
-      if (!recorded[step] || !expected) continue;
-      assert.deepStrictEqual(deepShape(parseYaml(recorded[step].lock)), deepShape(parseYaml(expected.lock)), `${step}: apm.lock.yaml shape of apm ${apm.version} on ${osLabel()} changed from the recording in ${dir}; record a new fixture and review src/apm.ts`);
-      assert.deepStrictEqual(recorded[step].events, expected.events, `${step}: the events apm ${apm.version} on ${osLabel()} fired changed from the recording in ${dir}; record a new fixture`);
-    }
-  });
+  if (!record) {
+    it('the lock shapes (field names and types) and the events of each step match the recorded fixtures', async () => {
+      const live = requireApm();
+      assert.ok(recorded.install, 'the live scenarios above did not run, so there is nothing to compare');
+      const dir = await pickRecording(live.version, osLabel());
+      assert.ok(dir, `no recording under ${recordingsRoot}; record one with TEST_APM_RECORD=true (test/README.md)`);
+      const fixture = await loadRecording(dir);
+      for (const step of ALL_STEPS) {
+        const expected = fixture.steps[step];
+        if (!recorded[step] || !expected) continue;
+        assert.deepStrictEqual(deepShape(parseYaml(recorded[step].lock)), deepShape(parseYaml(expected.lock)), `${step}: apm.lock.yaml shape of apm ${live.version} on ${osLabel()} changed from the recording in ${dir}; record a new fixture and review src/apm.ts`);
+        assert.deepStrictEqual(recorded[step].events, expected.events, `${step}: the events apm ${live.version} on ${osLabel()} fired changed from the recording in ${dir}; record a new fixture`);
+      }
+    });
+  }
 
-  it('every lock this run saw parses', function () {
-    if (!apm || !recorded.install) return this.skip();
+  it('every lock this run saw parses', () => {
+    requireApm();
+    assert.ok(recorded.install, 'the live scenarios above did not run, so there are no locks to parse');
     // a user-scope lock may record absolute paths; a project lock may not
     for (const [step, { lock }] of Object.entries(recorded)) if (lock.trim()) assert.doesNotThrow(() => parseLock(parseYaml(lock), !step.startsWith('project-')), step);
   });
 
-  // Runs last: writes what the scenarios above saw. The local scenarios are required; each Git scenario is recorded when it ran.
-  it('records the run when TEST_APM_RECORD=true', async function () {
-    if (!record || !apm) return this.skip();
-    for (const step of [...STEPS, ...PROJECT_STEPS]) assert.ok(recorded[step], `the ${step} step did not run, so there is nothing to record`);
-    const dir = join(recordingsRoot, apm.version, osLabel());
-    const steps = ALL_STEPS.filter((step) => recorded[step]);
-    safeRmSync(dir);
-    for (const step of steps) {
-      const base = join(dir, 'steps', step);
-      await mkdir(base, { recursive: true });
-      await writeFile(join(base, 'apm.lock.yaml'), recorded[step].lock);
-      await writeFile(join(base, 'deployed.json'), `${JSON.stringify(recorded[step].deployed, null, 2)}\n`);
-    }
-    await writeFile(join(dir, EVENTS_FILE), `${JSON.stringify(Object.fromEntries(steps.map((step) => [step, recorded[step].events])), null, 2)}\n`);
-    const provenance = {
-      kind: 'recording of real APM runs; a change detector for the APM lock and the events it fires, not a correctness oracle',
-      apm_version: apm.version,
-      apm_commit: apm.commit,
-      os: osLabel(),
-      platform: process.platform,
-      arch: process.arch,
-      node: process.version,
-      recorded_at: new Date().toISOString(),
-      environment: process.env.TEST_APM_RECORD_ENVIRONMENT ?? null,
-      plugin_fixtures_sha256: await hashTree(pluginFixtures),
-      git_skills_source: recorded[GIT_SKILLS_STEPS[0]] ? provenanceOf(GIT_SKILLS_SOURCE) : null,
-      git_root_source: recorded[GIT_ROOT_STEPS[0]] ? provenanceOf(GIT_ROOT_SOURCE) : null,
-      git_source: recorded[GIT_STEPS[0]] ? provenanceOf(GIT_SOURCE) : null,
-      claude_dir_source: recorded[CLAUDE_DIR_STEPS[0]] ? { ...provenanceOf(GIT_SKILLS_SOURCE), target: 'claude', claude_config_dir: { outside: '<OUTSIDE>/claude', home: '<HOME>/config/claude' } } : null,
-      commands,
-      paths: `absolute paths are stored as <HOME> (the recorded account home), <PLUGINS> (the plugin source copy) and <OUTSIDE> (a folder outside the home); project steps are relative to <HOME>/${PROJECT}`,
-    };
-    await writeFile(join(dir, 'provenance.json'), `${JSON.stringify(provenance, null, 2)}\n`);
-  });
+  if (record) {
+    // Runs last: writes what the scenarios above saw. The local scenarios are required; each Git scenario is recorded when it ran.
+    it('records the run when TEST_APM_RECORD=true', async () => {
+      const live = requireApm();
+      for (const step of [...STEPS, ...PROJECT_STEPS]) assert.ok(recorded[step], `the ${step} step did not run, so there is nothing to record`);
+      const dir = join(recordingsRoot, live.version, osLabel());
+      const steps = ALL_STEPS.filter((step) => recorded[step]);
+      safeRmSync(dir);
+      for (const step of steps) {
+        const base = join(dir, 'steps', step);
+        await mkdir(base, { recursive: true });
+        await writeFile(join(base, 'apm.lock.yaml'), recorded[step].lock);
+        await writeFile(join(base, 'deployed.json'), `${JSON.stringify(recorded[step].deployed, null, 2)}\n`);
+      }
+      await writeFile(join(dir, EVENTS_FILE), `${JSON.stringify(Object.fromEntries(steps.map((step) => [step, recorded[step].events])), null, 2)}\n`);
+      const provenance = {
+        kind: 'recording of real APM runs; a change detector for the APM lock and the events it fires, not a correctness oracle',
+        apm_version: live.version,
+        apm_commit: live.commit,
+        os: osLabel(),
+        platform: process.platform,
+        arch: process.arch,
+        node: process.version,
+        recorded_at: new Date().toISOString(),
+        environment: process.env.TEST_APM_RECORD_ENVIRONMENT ?? null,
+        plugin_fixtures_sha256: await hashTree(pluginFixtures),
+        git_skills_source: recorded[GIT_SKILLS_STEPS[0]] ? provenanceOf(GIT_SKILLS_SOURCE) : null,
+        git_root_source: recorded[GIT_ROOT_STEPS[0]] ? provenanceOf(GIT_ROOT_SOURCE) : null,
+        git_source: recorded[GIT_STEPS[0]] ? provenanceOf(GIT_SOURCE) : null,
+        claude_dir_source: recorded[CLAUDE_DIR_STEPS[0]] ? { ...provenanceOf(GIT_SKILLS_SOURCE), target: 'claude', claude_config_dir: { outside: '<OUTSIDE>/claude', home: '<HOME>/config/claude' } } : null,
+        commands,
+        paths: `absolute paths are stored as <HOME> (the recorded account home), <PLUGINS> (the plugin source copy) and <OUTSIDE> (a folder outside the home); project steps are relative to <HOME>/${PROJECT}`,
+      };
+      await writeFile(join(dir, 'provenance.json'), `${JSON.stringify(provenance, null, 2)}\n`);
+    });
+  }
 });
